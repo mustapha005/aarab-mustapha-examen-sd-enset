@@ -10,12 +10,14 @@ import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import java.util.List;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -57,6 +59,13 @@ class ChatServiceTest {
         var prompts = ArgumentCaptor.forClass(Prompt.class);
         verify(model, times(2)).call(prompts.capture());
         assertThat(users(prompts.getAllValues().get(1))).containsExactly("Après effacement");
+    }
+
+    @Test void refusesToReturnAnAnswerTruncatedInsideABankingIdentifier() {
+        when(model.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("Transfer 88420eef-6b11"),
+                ChatGenerationMetadata.builder().finishReason("MAX_TOKENS").build()))));
+        assertThatThrownBy(() -> service.reply(UUID.randomUUID().toString(), "Liste les identifiants"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("truncated");
     }
 
     private List<String> users(Prompt prompt) {

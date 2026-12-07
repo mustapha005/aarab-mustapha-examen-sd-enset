@@ -15,11 +15,26 @@ export const money = (amount: number) => new Intl.NumberFormat('fr-MA', { minimu
 export const fullName = (person?: Beneficiary) => person ? `${person.firstName} ${person.lastName}` : 'Bénéficiaire inconnu';
 export const groupedRib = (rib: string) => rib.match(/.{1,4}/g)?.join(' ') ?? rib;
 
+function friendlyError(detail: unknown, status: number): string {
+  const text = typeof detail === 'string' ? detail : '';
+  if (/already exists/i.test(text)) return 'Un bénéficiaire avec ce RIB est déjà enregistré.';
+  if (/Invalid Moroccan RIB|rib: /i.test(text)) return 'Le RIB est invalide. Vérifiez ses 24 chiffres et sa clé de contrôle.';
+  if (/Insufficient source account balance/i.test(text)) return 'Le solde du compte source est insuffisant pour ce montant.';
+  if (/strictly greater than 100|amount: must be greater than 100/i.test(text)) return 'Le montant doit être strictement supérieur à 100 DH.';
+  if (/terminal|PENDING required/i.test(text)) return 'Ce virement est déjà terminé. Son statut ne peut plus être modifié.';
+  if (/Beneficiary does not exist/i.test(text)) return 'Ce bénéficiaire est introuvable. Actualisez la liste et réessayez.';
+  if (/Assistant unavailable|Configure GEMINI_API_KEY/i.test(text)) return 'L’assistant est momentanément indisponible. Réessayez dans un instant.';
+  if (status === 400) return 'Les informations saisies ne sont pas valides. Vérifiez les champs du formulaire.';
+  if (status === 404) return 'Cette information est introuvable. Actualisez vos données.';
+  if (status === 409) return 'Cette opération n’est plus disponible. Actualisez vos données.';
+  return 'Le service est momentanément indisponible. Réessayez dans un instant.';
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api${path}`, { ...init, headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers }, signal: AbortSignal.timeout(90000) });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
-    throw new Error(problem?.detail ?? `Le service a répondu avec le code ${response.status}. Réessayez dans un instant.`);
+    throw new Error(friendlyError(problem?.detail, response.status));
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;

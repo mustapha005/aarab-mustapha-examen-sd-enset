@@ -61,9 +61,15 @@ public class ChatService {
         List<String> used = new ArrayList<>();
         ToolCallback[] tools = Arrays.stream(readTools()).map(t -> new RecordedTool(t, used)).toArray(ToolCallback[]::new);
         if (tools.length == 0) throw new IllegalStateException("Read-only MCP tools are unavailable");
-        String answer = client.prompt().user(message)
+        var response = client.prompt().user(message)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, sessionId))
-                .toolCallbacks(tools).call().content();
+                .toolCallbacks(tools).call().chatResponse();
+        if (response == null || response.getResult() == null) throw new IllegalStateException("Gemini returned an empty response");
+        String finish = String.valueOf(response.getResult().getMetadata().getFinishReason());
+        if (finish.equalsIgnoreCase("MAX_TOKENS") || finish.equalsIgnoreCase("length")) {
+            throw new IllegalStateException("Gemini output was truncated; reduce the question or raise the output budget");
+        }
+        String answer = response.getResult().getOutput().getText();
         if (answer == null || answer.isBlank()) throw new IllegalStateException("Gemini returned an empty answer");
         return new Answer(sessionId, answer, used.stream().distinct().toList());
     }

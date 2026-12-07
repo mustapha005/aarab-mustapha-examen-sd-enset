@@ -79,7 +79,7 @@ services:
     environment:
       <<: *client-env
       GEMINI_API_KEY: ${GEMINI_API_KEY:-not-configured}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       BENEFICIARY_MCP_URL: http://beneficiary-service:8081
       TRANSFER_MCP_URL: http://transfer-service:8082
     ports: ["127.0.0.1:8083:8083"]

@@ -55,7 +55,7 @@ Commands return HTTP **202** with the aggregate ID; reads may lag while the proj
 
 Fake source accounts: `011780000000000000000125` has **50,000 DH**, `011780000000000000000222` has **500 DH**, and `011780000000000000000319` has **100 DH**. This is a deterministic balance check, without debits/reservations. All other account suffixes use the rule documented in the aggregate. Seed data is explicitly marked `DEMO`.
 
-Gemini uses Spring AI's OpenAI-compatible integration with Google's endpoint. The model defaults to `gemini-2.5-flash` and can be changed with `GEMINI_MODEL`. Business services expose **six read-only tools over MCP SSE**. No write tool is exposed or accepted by the assistant. The key is only read by the backend from the environment.
+Gemini uses Spring AI's native Google GenAI integration, with thought signatures preserved during tool calls. The chatbot uses Spring AI 1.1.8; business MCP servers use 1.0.3. Both are verified on Spring Boot 3.4.13. The model defaults to `gemini-3.5-flash-lite` and can be changed with `GEMINI_MODEL`. Business services expose **six read-only tools over MCP SSE**. No write tool is exposed or accepted by the assistant. The key is only read by the backend from the environment.
 
 The app currently runs in development mode with a shared demo view. [Security design](docs/security.md) covers Keycloak/OIDC, JWT validation, ownership checks, TLS/mTLS, Axon access control and rate limiting; those production controls are not claimed as implemented.
 

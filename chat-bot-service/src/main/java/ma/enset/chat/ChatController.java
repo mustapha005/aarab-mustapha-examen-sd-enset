@@ -15,7 +15,7 @@ import java.util.List;
 public class ChatController {
     private final ChatService service;
     private final String apiKey;
-    public ChatController(ChatService service, @Value("${spring.ai.openai.api-key}") String apiKey) { this.service = service; this.apiKey = apiKey; }
+    public ChatController(ChatService service, @Value("${spring.ai.google.genai.api-key}") String apiKey) { this.service = service; this.apiKey = apiKey; }
 
     public record ChatRequest(@Pattern(regexp = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}") String sessionId,
                               @NotBlank @Size(max = 4000) String message) { }

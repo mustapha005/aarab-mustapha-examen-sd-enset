@@ -1,7 +1,7 @@
 # HANDOFF
 
 ## Last updated: 2026-12-07 11:16 Africa/Casablanca by Codex
-## Last push: 2026-12-07 11:06 Africa/Casablanca (7c6d33e)
+## Last push: 2026-12-07 11:16 Africa/Casablanca (a20a1bf)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture and global class diagram.
@@ -20,9 +20,9 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 ## Decisions & versions
 - User explicitly supplied the existing repository: https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques. It was empty and cloned into this workspace. This explicit URL takes precedence over the alternative repository name in the role brief. No visibility change is authorized.
 - Student identity: Mustapha Aarab, Master SDIA, ENSET, UH2C; professor Mohamed YOUSSFI.
-- Java 17; Spring Boot 3.4.13; Spring Cloud 2024.0.3; Axon 4.10.3; Spring AI 1.0.3 (verify Maven resolution).
+- Java 17; Spring Boot 3.4.13; Spring Cloud 2024.0.3; Axon 4.10.3; Spring AI 1.0.3 for business MCP servers; chat overrides Spring AI to 1.1.8 for native Google GenAI thought-signature support.
 - Six runnable Maven service modules plus a small shared banking-api contract library. React/Vite/TypeScript is outside the Maven reactor.
-- Spring AI MCP SSE transport (WebMVC servers, WebFlux client). Gemini through its documented OpenAI-compatible endpoint; model configurable via GEMINI_MODEL.
+- MCP SSE transport: Spring AI WebMVC servers 1.0.3, WebFlux client 1.1.8 in chat. Native Google GenAI starter; default gemini-3.5-flash-lite, configurable via GEMINI_MODEL, include-thoughts=true. Native integration being verified on Boot 3.4.13; no broad service version upgrade.
 - Beneficiary IDs will be deterministically derived from validated RIBs so event-store stream uniqueness also protects concurrent duplicate creation. Projections alone are eventually consistent and cannot enforce that invariant.
 - All async business messages use Axon Server. H2 stores query projections and tracking tokens; durable event store lives in Axon Server.
 
@@ -35,6 +35,7 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
 
 ## Known issues / failed attempts
+- Gemini 2.5 Flash appeared in model discovery but generation returned provider HTTP 404: unavailable to new accounts. Switched default and ignored .env to gemini-3.5-flash-lite, recommended by the provider; direct generation returned HTTP 200 / OK. Old OpenAI adapter then failed required thought_signature validation on the tool response. Migrating chat only to Spring AI 1.1.8 native Google GenAI, which preserves signatures automatically. Native integration compilation, Boot 3.4.13 startup and real MCP round-trip succeeded (HTTP 200, real pending IDs and getTransfersByStatus trace). Tight 2048 output limit could truncate identifiers after model thinking; raised to 8192 / LOW and added a regression rejecting MAX_TOKENS answers. Final smoke/browser rerun pending.
 - Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Array responses were insufficient because Axon converts them to raw lists on the server before transport. Final fix uses concrete BeneficiaryList / TransferList response envelopes with typed items; REST still returns JSON arrays. The 2 regression tests now include query-bus response conversion before serialization. DONE: typed query envelopes fix verified through actual Axon Server (6 beneficiaries, 12 transfers replayed after restart). Full mvn verify passed 62 tests; 10 additional boundary cases passed in a targeted run, now 72 JUnit cases overall. Eight Compose containers are healthy; app http://localhost:3000. HTTP smoke has passed business, concurrency, Config/Eureka and six MCP discovery checks; real Gemini calls pending. NEXT: finish smoke, browser_check.py --base http://localhost:3000 --chat, collect evidence, export/render/inspect report PDF, final push/CI.
 - All seven Docker images built successfully; corrected backend images are now rebuilt, frontend refresh and full Compose startup running. Local six-service startup and MCP six-tool discovery succeeded; demo data (6 beneficiaries, 12 transfers) is persisted in Axon.
 - Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by pinning both AXONIQ_AXONSERVER_NAME and AXONIQ_AXONSERVER_INTERNAL_HOSTNAME to axon-server; the client hostname may change. Retry running. Never remove event volumes to fix configuration.
