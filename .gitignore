@@ -12,4 +12,5 @@ tmp/
 .vscode/
 *.iml
 __pycache__/
+*.tsbuildinfo
 .DS_Store
