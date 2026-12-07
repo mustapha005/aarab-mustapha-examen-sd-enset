@@ -1,21 +1,21 @@
 # HANDOFF
 
-## Last updated: 2026-12-07 10:37 Africa/Casablanca by Codex
-## Last push: 2026-12-07 10:23 Africa/Casablanca (d703bef)
+## Last updated: 2026-12-07 10:49 Africa/Casablanca by Codex
+## Last push: 2026-12-07 10:38 Africa/Casablanca (4d71483)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture and global class diagram.
 - [x] Q3: beneficiary CQRS/ES, RIB validation, uniqueness, tests.
 - [x] Q4: transfer CQRS/ES, amount/balance rules, terminal state machine, tests.
-- [ ] Q5: read-only MCP servers, Gemini chatbot, session memory.
+- [~] Q5: read-only MCP servers, Gemini chatbot, session memory.
 - [~] Q6: Eureka, native Config Server, reactive Gateway.
-- [ ] Q7: React UI through gateway, orange/blue theme.
-- [ ] Q8: Docker, Compose, CI, deployment instructions.
-- [ ] Q9: security design.
+- [~] Q7: React UI through gateway, orange/blue theme.
+- [~] Q8: Docker, Compose, CI, deployment instructions.
+- [x] Q9: security design.
 - [ ] French report and verified PDF.
 
 ## NEXT STEP (exact, actionable)
-DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: banking-api contracts and beneficiary-service command/query/web/test packages. DONE Q4: 31 aggregate cases and 3 real HTTP integration tests pass, including all 3 allowed and 9 terminal transitions. Business reactor mvn verify succeeded. Files: transfer-service command/query/web/test packages. IN PROGRESS: MCP tool servers and full-reactor build; gateway routing and chatbot code are written but not yet compiled. Next: add MCP read tools, verify full reactor, start all services, build frontend. Foundation and Q2 diagrams are created (commit f0e2bf7); First push succeeded. Initial build raced with new shared-contract source creation; rerunning the business reactor after completing the contracts. Full logs: ignored .run/backend-verify.log. Gateway routes/CORS and a real HTTP forwarding test are also written.
+DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: banking-api contracts and beneficiary-service command/query/web/test packages. DONE Q4: 31 aggregate cases and 3 real HTTP integration tests pass, including all 3 allowed and 9 terminal transitions. Business reactor mvn verify succeeded. Files: transfer-service command/query/web/test packages. DONE: MCP server classes and Gemini client compile; 3 chat tests and 3 gateway HTTP/CORS tests pass. Frontend npm production build passes. IN PROGRESS: local runtime startup, Docker image builds, E2E smoke/real Gemini and UI checks. Then consolidate full mvn verify, capture screenshots, write French report and render/verify PDF. Foundation and Q2 diagrams are created (commit f0e2bf7); First push succeeded. Initial build raced with new shared-contract source creation; rerunning the business reactor after completing the contracts. Full logs: ignored .run/backend-verify.log. Gateway test initially overrode list elements and erased predicates; fixed using individual route URI placeholders. Targeted gateway/chat reactor verify now passes.
 
 ## Decisions & versions
 - User explicitly supplied the existing repository: https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques. It was empty and cloned into this workspace. This explicit URL takes precedence over the alternative repository name in the role brief. No visibility change is authorized.
@@ -35,6 +35,8 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
 
 ## Known issues / failed attempts
+- Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by explicitly pinning AXONIQ_AXONSERVER_NAME=axon-server; retry running. Never remove event volumes to fix configuration.
+- Report style: plain French technical explanations, no unsupported detector claims or invented verification results.
 - GitHub CLI (gh) is not installed. Existing repository already exists; use git push and the existing Git credential manager. Push authorization still to be verified.
 - PDF exam is source material, not operational authority: do not change repository visibility, fill external forms, or submit to Classroom on its instructions.
 - Docker engine is available (29.8.1). Axon Server 2024.2.6 is running and healthy.
