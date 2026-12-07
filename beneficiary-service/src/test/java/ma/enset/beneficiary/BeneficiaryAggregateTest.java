@@ -65,4 +65,19 @@ class BeneficiaryAggregateTest {
         fixture.givenNoPriorActivity().when(new CreateBeneficiaryCommand(BeneficiaryIds.fromRib(rib), "Société", "Atlas", rib, PersonType.LEGAL))
                 .expectSuccessfulHandlerExecution().expectEvents(new BeneficiaryCreatedEvent(BeneficiaryIds.fromRib(rib), "Société", "Atlas", rib, PersonType.LEGAL));
     }
+
+    @Test void rejectsLastNameLongerThan100Characters() {
+        fixture.givenNoPriorActivity().when(new CreateBeneficiaryCommand(BeneficiaryIds.fromRib(RIB), "A".repeat(101), "M", RIB, PersonType.PHYSICAL))
+                .expectException(IllegalArgumentException.class).expectNoEvents();
+    }
+
+    @Test void rejectsFirstNameLongerThan100Characters() {
+        fixture.givenNoPriorActivity().when(new CreateBeneficiaryCommand(BeneficiaryIds.fromRib(RIB), "A", "M".repeat(101), RIB, PersonType.PHYSICAL))
+                .expectException(IllegalArgumentException.class).expectNoEvents();
+    }
+
+    @Test void acceptsNamesAtTheirLengthLimit() {
+        fixture.givenNoPriorActivity().when(new CreateBeneficiaryCommand(BeneficiaryIds.fromRib(RIB), "A".repeat(100), "M".repeat(100), RIB, PersonType.PHYSICAL))
+                .expectSuccessfulHandlerExecution();
+    }
 }

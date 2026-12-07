@@ -41,8 +41,8 @@ public class BeneficiaryController {
 
     @GetMapping
     public CompletableFuture<List<BeneficiaryView>> all(@RequestParam(required = false) PersonType personType) {
-        return queries.query(new GetAllBeneficiaries(), ResponseTypes.multipleInstancesOf(BeneficiaryView.class))
-                .thenApply(items -> items.stream().filter(b -> personType == null || b.personType() == personType).toList());
+        return queries.query(new GetAllBeneficiaries(), ResponseTypes.instanceOf(BeneficiaryList.class))
+                .thenApply(result -> result.items().stream().filter(b -> personType == null || b.personType() == personType).toList());
     }
 
     @GetMapping("/{id}")

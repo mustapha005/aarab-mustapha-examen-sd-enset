@@ -17,8 +17,8 @@ public class BeneficiaryTools {
 
     @Tool(description = "Read-only: list bank beneficiaries, optionally filtered by PHYSICAL or LEGAL person type")
     public List<BeneficiaryView> listBeneficiaries(@ToolParam(description = "PHYSICAL, LEGAL, or omit to list everyone", required = false) PersonType personType) {
-        return queries.query(new GetAllBeneficiaries(), ResponseTypes.multipleInstancesOf(BeneficiaryView.class))
-                .orTimeout(10, TimeUnit.SECONDS).join().stream().filter(b -> personType == null || b.personType() == personType).toList();
+        return queries.query(new GetAllBeneficiaries(), ResponseTypes.instanceOf(BeneficiaryList.class))
+                .orTimeout(10, TimeUnit.SECONDS).join().items().stream().filter(b -> personType == null || b.personType() == personType).toList();
     }
     @Tool(description = "Read-only: get one beneficiary by its exact UUID; null means not found")
     public BeneficiaryView getBeneficiaryById(@ToolParam(description = "Beneficiary UUID") String id) {

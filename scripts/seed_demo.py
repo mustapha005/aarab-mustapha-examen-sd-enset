@@ -1,9 +1,10 @@
 """Create clearly identified demo records through the gateway (safe to rerun)."""
 import argparse
-from banking_http import request, projected, rib
+from banking_http import request, projected, rib, wait_for_gateway
 
 
 def seed(base):
+    wait_for_gateway(base)
     people = [
         ('Bennani', 'Salma', 'PHYSICAL', 11),
         ('El Amrani', 'Youssef', 'PHYSICAL', 12),

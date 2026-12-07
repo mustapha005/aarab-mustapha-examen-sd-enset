@@ -84,4 +84,31 @@ class TransferAggregateTest {
         fixture.givenNoPriorActivity().when(new CreateTransferCommand("t1", "b1", SOURCE, new BigDecimal("250"), "", DATE, null))
                 .expectException(IllegalArgumentException.class).expectNoEvents();
     }
+
+    @Test void requiresTransferId() {
+        fixture.givenNoPriorActivity().when(new CreateTransferCommand("", "b1", SOURCE, new BigDecimal("250"), "", DATE, TransferType.NORMAL))
+                .expectException(IllegalArgumentException.class).expectNoEvents();
+    }
+    @Test void requiresCreationDate() {
+        fixture.givenNoPriorActivity().when(new CreateTransferCommand("t1", "b1", SOURCE, new BigDecimal("250"), "", null, TransferType.NORMAL))
+                .expectException(IllegalArgumentException.class).expectNoEvents();
+    }
+    @Test void rejectsDescriptionAbove280Characters() {
+        fixture.givenNoPriorActivity().when(new CreateTransferCommand("t1", "b1", SOURCE, new BigDecimal("250"), "x".repeat(281), DATE, TransferType.NORMAL))
+                .expectException(IllegalArgumentException.class).expectNoEvents();
+    }
+    @Test void normalizesAbsentDescriptionToEmptyText() {
+        fixture.givenNoPriorActivity().when(new CreateTransferCommand("t1", "b1", SOURCE, new BigDecimal("250"), null, DATE, TransferType.NORMAL))
+                .expectSuccessfulHandlerExecution().expectEvents(new TransferCreatedEvent("t1", "b1", SOURCE, new BigDecimal("250.00"), "", DATE, TransferType.NORMAL));
+    }
+    @Test void rejectsMoreThan12IntegerDigitsBeforeCheckingBalance() {
+        fixture.givenNoPriorActivity().when(command("1000000000000.00", SOURCE)).expectException(IllegalArgumentException.class)
+                .expectExceptionMessage("Amount must have at most 12 integer digits and two decimal places").expectNoEvents();
+    }
+    @Test void acceptsExactDefaultBalance() {
+        fixture.givenNoPriorActivity().when(command("10000.00", "011780000000000000000416")).expectSuccessfulHandlerExecution();
+    }
+    @Test void rejectsAmountAboveDefaultBalance() {
+        fixture.givenNoPriorActivity().when(command("10000.01", "011780000000000000000416")).expectException(IllegalArgumentException.class).expectNoEvents();
+    }
 }

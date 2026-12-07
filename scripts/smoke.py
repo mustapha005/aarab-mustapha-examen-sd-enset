@@ -5,10 +5,11 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import uuid
-from banking_http import request, projected, rib
+from banking_http import request, projected, rib, wait_for_gateway
 
 
 def run(base, chat):
+    wait_for_gateway(base)
     checks = []
 
     def check(name, condition, detail=None):

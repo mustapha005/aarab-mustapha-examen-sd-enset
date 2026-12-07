@@ -1,18 +1,18 @@
 # HANDOFF
 
-## Last updated: 2026-12-07 11:00 Africa/Casablanca by Codex
-## Last push: 2026-12-07 11:05 Africa/Casablanca (010f80c)
+## Last updated: 2026-12-07 11:16 Africa/Casablanca by Codex
+## Last push: 2026-12-07 11:06 Africa/Casablanca (7c6d33e)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture and global class diagram.
 - [x] Q3: beneficiary CQRS/ES, RIB validation, uniqueness, tests.
 - [x] Q4: transfer CQRS/ES, amount/balance rules, terminal state machine, tests.
 - [~] Q5: read-only MCP servers, Gemini chatbot, session memory.
-- [~] Q6: Eureka, native Config Server, reactive Gateway.
+- [x] Q6: Eureka, native Config Server, reactive Gateway.
 - [~] Q7: React UI through gateway, orange/blue theme.
-- [~] Q8: Docker, Compose, CI, deployment instructions.
+- [x] Q8: Docker, Compose, CI, deployment instructions.
 - [x] Q9: security design.
-- [ ] French report and verified PDF.
+- [~] French report draft and rendered diagrams; PDF pending live screenshots.
 
 ## NEXT STEP (exact, actionable)
 DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: banking-api contracts and beneficiary-service command/query/web/test packages. DONE Q4: 31 aggregate cases and 3 real HTTP integration tests pass, including all 3 allowed and 9 terminal transitions. Business reactor mvn verify succeeded. Files: transfer-service command/query/web/test packages. DONE: MCP server classes and Gemini client compile; 3 chat tests and 3 gateway HTTP/CORS tests pass. Frontend npm production build passes. IN PROGRESS: local runtime startup, Docker image builds, E2E smoke/real Gemini and UI checks. Then consolidate full mvn verify, capture screenshots, write French report and render/verify PDF. Foundation and Q2 diagrams are created (commit f0e2bf7); First push succeeded. Initial build raced with new shared-contract source creation; rerunning the business reactor after completing the contracts. Full logs: ignored .run/backend-verify.log. Gateway test initially overrode list elements and erased predicates; fixed using individual route URI placeholders. Targeted gateway/chat reactor verify now passes.
@@ -35,7 +35,7 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
 
 ## Known issues / failed attempts
-- Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Fixed projection handlers to return concrete BeneficiaryView[] / TransferView[]; QueryGateway still exposes lists. Added 2 real serialization round-trip regressions. DONE: full mvn verify succeeds with 62 tests, including the 2 serialization regressions. Corrected Docker images built. IN PROGRESS: full Compose startup; rerun smoke/browser checks against port 3000 and real Axon Server.
+- Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Array responses were insufficient because Axon converts them to raw lists on the server before transport. Final fix uses concrete BeneficiaryList / TransferList response envelopes with typed items; REST still returns JSON arrays. The 2 regression tests now include query-bus response conversion before serialization. DONE: typed query envelopes fix verified through actual Axon Server (6 beneficiaries, 12 transfers replayed after restart). Full mvn verify passed 62 tests; 10 additional boundary cases passed in a targeted run, now 72 JUnit cases overall. Eight Compose containers are healthy; app http://localhost:3000. HTTP smoke has passed business, concurrency, Config/Eureka and six MCP discovery checks; real Gemini calls pending. NEXT: finish smoke, browser_check.py --base http://localhost:3000 --chat, collect evidence, export/render/inspect report PDF, final push/CI.
 - All seven Docker images built successfully; corrected backend images are now rebuilt, frontend refresh and full Compose startup running. Local six-service startup and MCP six-tool discovery succeeded; demo data (6 beneficiaries, 12 transfers) is persisted in Axon.
 - Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by pinning both AXONIQ_AXONSERVER_NAME and AXONIQ_AXONSERVER_INTERNAL_HOSTNAME to axon-server; the client hostname may change. Retry running. Never remove event volumes to fix configuration.
 - Report style: plain French technical explanations, no unsupported detector claims or invented verification results.
@@ -53,4 +53,4 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - docs: diagrams, security, French report, screenshots, validation evidence.
 
 ## Screenshots still to capture manually (for the PDF report)
-- Capture automatically after runtime is operational. Any remaining slots must be explicitly labeled as not captured.
+- Automated browser script is ready; capture dashboard, beneficiaries, RIB validation, transfers, chat, mobile, Eureka, Axon and generated validation summary. No manual captures currently required.

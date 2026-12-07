@@ -1,6 +1,7 @@
 package ma.enset.beneficiary.query;
 
 import ma.enset.api.BeneficiaryView;
+import ma.enset.api.BeneficiaryList;
 import org.axonframework.config.ProcessingGroup;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
@@ -26,9 +27,9 @@ public class BeneficiaryProjection {
 
     @QueryHandler
     @Transactional(readOnly = true)
-    public BeneficiaryView[] handle(GetAllBeneficiaries query) {
-        return repository.findAll().stream().map(BeneficiaryEntity::view)
-                .sorted(Comparator.comparing(BeneficiaryView::lastName).thenComparing(BeneficiaryView::firstName)).toArray(BeneficiaryView[]::new);
+    public BeneficiaryList handle(GetAllBeneficiaries query) {
+        return new BeneficiaryList(repository.findAll().stream().map(BeneficiaryEntity::view)
+                .sorted(Comparator.comparing(BeneficiaryView::lastName).thenComparing(BeneficiaryView::firstName)).toList());
     }
 
     @QueryHandler

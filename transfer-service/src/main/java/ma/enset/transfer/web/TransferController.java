@@ -46,8 +46,8 @@ public class TransferController {
                                                     @RequestParam(required = false) String beneficiaryId) {
         Object query = beneficiaryId != null ? new GetTransfersByBeneficiary(beneficiaryId)
                 : status != null ? new GetTransfersByStatus(status) : new GetAllTransfers();
-        return queries.query(query, ResponseTypes.multipleInstancesOf(TransferView.class))
-                .thenApply(items -> items.stream().filter(t -> status == null || t.status() == status).toList());
+        return queries.query(query, ResponseTypes.instanceOf(TransferList.class))
+                .thenApply(result -> result.items().stream().filter(t -> status == null || t.status() == status).toList());
     }
 
     @GetMapping("/{id}")

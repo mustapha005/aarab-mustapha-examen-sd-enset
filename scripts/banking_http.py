@@ -34,6 +34,18 @@ def projected(base, path, expected_status=None):
     raise AssertionError(f'Projection did not become ready: {path}')
 
 
+def wait_for_gateway(base):
+    """Eureka and the load-balancer cache may take a moment after container readiness."""
+    for _ in range(60):
+        try:
+            if request(base, '/api/beneficiaries')[0] == 200 and request(base, '/api/transfers')[0] == 200:
+                return
+        except (OSError, TimeoutError):
+            pass
+        time.sleep(1)
+    raise AssertionError('Gateway business routes did not become available')
+
+
 def rib(account, bank='011', branch='780'):
     account = str(account).zfill(16)
     key = 97 - (89 * int(bank) + 15 * int(branch) + 3 * int(account)) % 97

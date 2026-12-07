@@ -16,7 +16,7 @@ public class TransferTools {
     public TransferTools(QueryGateway queries) { this.queries = queries; }
 
     private List<TransferView> list(Object query) {
-        return queries.query(query, ResponseTypes.multipleInstancesOf(TransferView.class)).orTimeout(10, TimeUnit.SECONDS).join();
+        return queries.query(query, ResponseTypes.instanceOf(TransferList.class)).orTimeout(10, TimeUnit.SECONDS).join().items();
     }
     @Tool(description = "Read-only: list all bank transfers with beneficiary IDs, amounts in DH, dates, type and current status")
     public List<TransferView> listTransfers() { return list(new GetAllTransfers()); }
