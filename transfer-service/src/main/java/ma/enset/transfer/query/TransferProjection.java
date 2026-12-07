@@ -28,15 +28,16 @@ public class TransferProjection {
         repository.save(transfer);
     }
 
-    private List<TransferView> views(List<TransferEntity> entities) {
-        return entities.stream().map(TransferEntity::view).sorted(Comparator.comparing(TransferView::date).reversed().thenComparing(TransferView::id)).toList();
+    // Concrete array component types survive Jackson's remote Axon response serialization.
+    private TransferView[] views(List<TransferEntity> entities) {
+        return entities.stream().map(TransferEntity::view).sorted(Comparator.comparing(TransferView::date).reversed().thenComparing(TransferView::id)).toArray(TransferView[]::new);
     }
     @QueryHandler @Transactional(readOnly = true)
-    public List<TransferView> handle(GetAllTransfers query) { return views(repository.findAll()); }
+    public TransferView[] handle(GetAllTransfers query) { return views(repository.findAll()); }
     @QueryHandler @Transactional(readOnly = true)
     public TransferView handle(GetTransferById query) { return repository.findById(query.id()).map(TransferEntity::view).orElse(null); }
     @QueryHandler @Transactional(readOnly = true)
-    public List<TransferView> handle(GetTransfersByStatus query) { return views(repository.findByStatus(query.status())); }
+    public TransferView[] handle(GetTransfersByStatus query) { return views(repository.findByStatus(query.status())); }
     @QueryHandler @Transactional(readOnly = true)
-    public List<TransferView> handle(GetTransfersByBeneficiary query) { return views(repository.findByBeneficiaryId(query.beneficiaryId())); }
+    public TransferView[] handle(GetTransfersByBeneficiary query) { return views(repository.findByBeneficiaryId(query.beneficiaryId())); }
 }

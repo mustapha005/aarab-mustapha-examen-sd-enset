@@ -1,7 +1,7 @@
 # HANDOFF
 
 ## Last updated: 2026-12-07 11:00 Africa/Casablanca by Codex
-## Last push: 2026-12-07 10:52 Africa/Casablanca (0e24344)
+## Last push: 2026-12-07 11:00 Africa/Casablanca (2d46f52)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture and global class diagram.
@@ -35,7 +35,7 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
 
 ## Known issues / failed attempts
-- Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Fixed projection handlers to return concrete BeneficiaryView[] / TransferView[]; QueryGateway still exposes lists. Added 2 real serialization round-trip regressions. IN PROGRESS: full Maven verify, corrected Docker builds and full Compose startup; rerun smoke/browser checks after startup.
+- Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Fixed projection handlers to return concrete BeneficiaryView[] / TransferView[]; QueryGateway still exposes lists. Added 2 real serialization round-trip regressions. DONE: full mvn verify succeeds with 62 tests, including the 2 serialization regressions. Corrected Docker images built. IN PROGRESS: full Compose startup; rerun smoke/browser checks against port 3000 and real Axon Server.
 - All seven Docker images built successfully; corrected backend images are now rebuilt, frontend refresh and full Compose startup running. Local six-service startup and MCP six-tool discovery succeeded; demo data (6 beneficiaries, 12 transfers) is persisted in Axon.
 - Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by pinning both AXONIQ_AXONSERVER_NAME and AXONIQ_AXONSERVER_INTERNAL_HOSTNAME to axon-server; the client hostname may change. Retry running. Never remove event volumes to fix configuration.
 - Report style: plain French technical explanations, no unsupported detector claims or invented verification results.

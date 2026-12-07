@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
-import java.util.List;
 
 import static ma.enset.api.BankingQueries.*;
 import static ma.enset.beneficiary.command.BeneficiaryEvents.*;
@@ -27,9 +26,9 @@ public class BeneficiaryProjection {
 
     @QueryHandler
     @Transactional(readOnly = true)
-    public List<BeneficiaryView> handle(GetAllBeneficiaries query) {
+    public BeneficiaryView[] handle(GetAllBeneficiaries query) {
         return repository.findAll().stream().map(BeneficiaryEntity::view)
-                .sorted(Comparator.comparing(BeneficiaryView::lastName).thenComparing(BeneficiaryView::firstName)).toList();
+                .sorted(Comparator.comparing(BeneficiaryView::lastName).thenComparing(BeneficiaryView::firstName)).toArray(BeneficiaryView[]::new);
     }
 
     @QueryHandler
