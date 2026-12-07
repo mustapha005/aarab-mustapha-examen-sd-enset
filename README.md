@@ -64,6 +64,8 @@ The app currently runs in development mode with a shared demo view. [Security de
 - [Architecture](docs/architecture.md) and [global class diagram](docs/class-diagram.md), both in Mermaid.
 - [Security proposal](docs/security.md), [deployment guide](docs/deployment.md), and [sample HTTP requests](requests.http).
 - [HANDOFF.md](HANDOFF.md): completed work, exact next step, versions, current limitations and last confirmed push.
-- French report and screenshots are generated after the live validation run.
+- [French report (PDF)](output/pdf/rapport.pdf), [Markdown source](docs/rapport.md), and [captured screenshots](docs/screenshots).
+- [Verified results](docs/validation-results.md): **73 Maven tests, 37 runtime checks, 9 browser checks, 8 healthy containers**.
+- [Passing GitHub Actions run](https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques/actions/runs/47800713809): backend, frontend and container builds. Remote deployment remains an explicit manual job.
 
 The supplied GitHub repository is retained as requested. The exam's preferred naming convention is `aarab-mustapha-examen-sd-enset`; repository visibility is controlled by its owner.

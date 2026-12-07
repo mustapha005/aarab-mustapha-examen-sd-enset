@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-07T10:34:22.327Z",
+  "commit": "84cd5a74585d9fdd5db0accd248bc760fb7df5cf",
+  "runId": 47800713809,
+  "url": "https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques/actions/runs/47800713809",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "containers",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ]
+}

@@ -1,57 +1,89 @@
 # HANDOFF
 
-## Last updated: 2026-12-07 11:16 Africa/Casablanca by Codex
-## Last push: 2026-12-07 11:16 Africa/Casablanca (a20a1bf)
+## Last updated: 2026-12-07 11:38 Africa/Casablanca by Codex
+## Last push: 2026-12-07 11:30 Africa/Casablanca (84cd5a7)
 
 ## Status checklist (exam questions 2-9)
-- [x] Q2: architecture and global class diagram.
-- [x] Q3: beneficiary CQRS/ES, RIB validation, uniqueness, tests.
-- [x] Q4: transfer CQRS/ES, amount/balance rules, terminal state machine, tests.
-- [~] Q5: read-only MCP servers, Gemini chatbot, session memory.
-- [x] Q6: Eureka, native Config Server, reactive Gateway.
-- [~] Q7: React UI through gateway, orange/blue theme.
-- [x] Q8: Docker, Compose, CI, deployment instructions.
-- [x] Q9: security design.
-- [~] French report draft and rendered diagrams; PDF pending live screenshots.
+- [x] Q2: architecture, global domain class diagram, complementary CQRS diagram; Mermaid + PNG/SVG.
+- [x] Q3: beneficiary CQRS/event sourcing, Moroccan RIB key, required fields, concurrent RIB uniqueness, projection and REST.
+- [x] Q4: transfer rules, deterministic balance, all 3 allowed and 9 forbidden transitions, query filters and REST.
+- [x] Q5: 6 read-only MCP tools, real Gemini answers, isolated bounded session memory, clear endpoint, write refusal verified.
+- [x] Q6: native Config Server, Eureka registration, reactive discovery-based Gateway and CORS.
+- [x] Q7: responsive React orange/blue UI, beneficiaries, transfers, confirmations, French errors, assistant and author footer.
+- [x] Q8: 7 multi-stage images, 8 healthy Compose containers, CI passing, explicit optional deployment job.
+- [x] Q9: detailed Keycloak/OIDC/JWT/ownership/TLS/rate-limit security design (implementation is optional and not enabled).
+- [x] French Markdown report and rendered/visually inspected PDF, actual screenshots and machine-readable evidence.
 
 ## NEXT STEP (exact, actionable)
-DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: banking-api contracts and beneficiary-service command/query/web/test packages. DONE Q4: 31 aggregate cases and 3 real HTTP integration tests pass, including all 3 allowed and 9 terminal transitions. Business reactor mvn verify succeeded. Files: transfer-service command/query/web/test packages. DONE: MCP server classes and Gemini client compile; 3 chat tests and 3 gateway HTTP/CORS tests pass. Frontend npm production build passes. IN PROGRESS: local runtime startup, Docker image builds, E2E smoke/real Gemini and UI checks. Then consolidate full mvn verify, capture screenshots, write French report and render/verify PDF. Foundation and Q2 diagrams are created (commit f0e2bf7); First push succeeded. Initial build raced with new shared-contract source creation; rerunning the business reactor after completing the contracts. Full logs: ignored .run/backend-verify.log. Gateway test initially overrode list elements and erased predicates; fixed using individual route URI placeholders. Targeted gateway/chat reactor verify now passes.
+DONE: requested implementation, live checks, screenshots and PDF are complete. The final report/evidence commit is being pushed; its CI will be checked before delivery. App remains running at http://localhost:3000. No required feature work remains. On resumption, inspect git status and origin/main before changing anything. Never redo finished work.
 
 ## Decisions & versions
-- User explicitly supplied the existing repository: https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques. It was empty and cloned into this workspace. This explicit URL takes precedence over the alternative repository name in the role brief. No visibility change is authorized.
-- Student identity: Mustapha Aarab, Master SDIA, ENSET, UH2C; professor Mohamed YOUSSFI.
-- Java 17; Spring Boot 3.4.13; Spring Cloud 2024.0.3; Axon 4.10.3; Spring AI 1.0.3 for business MCP servers; chat overrides Spring AI to 1.1.8 for native Google GenAI thought-signature support.
-- Six runnable Maven service modules plus a small shared banking-api contract library. React/Vite/TypeScript is outside the Maven reactor.
-- MCP SSE transport: Spring AI WebMVC servers 1.0.3, WebFlux client 1.1.8 in chat. Native Google GenAI starter; default gemini-3.5-flash-lite, configurable via GEMINI_MODEL, include-thoughts=true. Native integration being verified on Boot 3.4.13; no broad service version upgrade.
-- Beneficiary IDs will be deterministically derived from validated RIBs so event-store stream uniqueness also protects concurrent duplicate creation. Projections alone are eventually consistent and cannot enforce that invariant.
-- All async business messages use Axon Server. H2 stores query projections and tracking tokens; durable event store lives in Axon Server.
+- Repository explicitly supplied by the user is origin: https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques ; branch main. It was empty at the start. The explicit URL takes precedence over the role brief's alternative name aarab-mustapha-examen-sd-enset. Visibility was not changed; no external form or Classroom submission was performed.
+- Author: Mustapha Aarab, Master SDIA, ENSET, UH2C; Pr. Mohamed YOUSSFI. Local git user.name is Mustapha Aarab.
+- Java 17; Maven 3.9.9 local / 3.9.11 Docker; Spring Boot 3.4.13; Spring Cloud 2024.0.3; Axon BOM 4.10.3; Axon Server 2024.2.6; Springdoc 2.8.9.
+- Business MCP servers: Spring AI 1.0.3, WebMVC SSE. Chat overrides only its Spring AI BOM to 1.1.8, native Google GenAI + MCP WebFlux client. All were compiled and run on Boot 3.4.13.
+- Gemini: gemini-3.5-flash-lite, include-thoughts=true, thinking-level=LOW, max-output-tokens=8192. Native integration preserves thought signatures. MAX_TOKENS answers are rejected instead of returning truncated banking identifiers.
+- Frontend: React 19.1.1, TypeScript 5.8.3, Vite 6.3.5; Docker Node 22.12 + Nginx 1.27. Theme variables are in frontend/src/styles.css.
+- Beneficiary IDs are derived from the validated RIB. Axon stream uniqueness prevents concurrent duplicates; the H2 lookup only improves the error message.
+- Axon list queries use concrete BeneficiaryList/TransferList envelopes so Jackson retains generic item types. REST still returns JSON arrays.
+- H2 projections/tracking tokens are in memory and rebuild from persistent Axon events on restart; replay was actually checked. Axon name and internal hostname remain axon-server in both run modes; only its advertised client hostname changes.
 
 ## Ports, URLs, credentials (dev only)
-- frontend 5173 (local dev), 3000 (Docker); gateway 8888; config 9999; discovery 8761; beneficiaries 8081; transfers 8082; chat 8083; Axon HTTP 8024 / gRPC 8124.
-- Gemini secret: stored only in ignored .env; authentication and model discovery succeeded. Never print or commit it.
+- Active Docker UI: http://localhost:3000 ; Gateway: http://localhost:8888 ; Eureka: http://localhost:8761 ; Config: http://localhost:9999 ; Axon dashboard: http://localhost:8024 / gRPC 8124.
+- Beneficiaries 8081, transfers 8082, chat 8083. Local Vite mode uses 5173 (currently stopped; do not start it over the Docker stack).
+- Gemini key is only in ignored .env / backend process environment. Never print or commit it. .env.example has placeholders. check_secrets.py checks tracked files and git history without printing values.
+- H2 dev: sa / empty password. Demo mode has no authentication. Axon access control token is optional and unset in this dev setup.
 
 ## How to run / test (exact commands)
-- Foundation is being created; run commands will be filled in after verification.
-- Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
+```powershell
+docker compose up -d --build --wait --wait-timeout 300
+python -X utf8 scripts/seed_demo.py
+python -X utf8 scripts/smoke.py --chat --base http://127.0.0.1:8888
+mvn -B verify
+cd frontend
+npm ci
+npm run build
+cd ..
+python -m pip install -r scripts/requirements.txt
+python -m playwright install chromium
+python -X utf8 scripts/browser_check.py --base http://localhost:3000 --chat
+python -X utf8 scripts/collect_validation.py
+python -X utf8 scripts/render_evidence.py
+python -X utf8 scripts/export_report.py
+python scripts/check_secrets.py
+```
+- Diagram refresh (when Mermaid sources change): python scripts/render_diagrams.py . It downloads pinned Mermaid 10.9.3 into ignored .run on first use.
+- Local Windows alternative: stop the Docker stack with docker compose stop; then pwsh -File scripts/Start-Local.ps1 . Stop local PIDs with pwsh -File scripts/Stop-Local.ps1 before switching back to Docker. Do not delete Axon volumes.
+- Re-running smoke/browser creates identifiable test records through the APIs. seed_demo.py is idempotent for its named DEMO examples. Eureka/cache warmup is handled by the HTTP helper.
+
+## Verified results
+- 73 Maven cases: beneficiary aggregate 20, beneficiary HTTP 3, wire serialization 2, transfer aggregate 38, transfer HTTP 3, chat 4, gateway HTTP/CORS 3. No failed or skipped cases.
+- 37 runtime checks passed, including concurrent duplicate creation (202/409), all terminal changes, Config/Eureka, six MCP tools, real Gemini tool trace, matching actual pending IDs, write refusal with unchanged records, and session clearing.
+- 9 browser checks passed at desktop and 390px mobile, including actual create/validate/execute/chat flows. No uncaught JavaScript errors.
+- Seven images built; all eight Compose containers healthy. The app remains running.
+- GitHub Actions run 47800713809 passed backend, frontend and containers for 84cd5a7. The remote deploy job was intentionally skipped. Evidence: docs/ci-verification.json.
+- Report: docs/rapport.md and output/pdf/rapport.pdf. Final PDF has 19 pages; pages rendered and inspected; French identity/text checked; captions kept with figures and text bounded to pages.
+- Detailed evidence: docs/verification.json, docs/browser-verification.json, docs/validation-summary.json, docs/validation-results.md and docs/screenshots/.
 
 ## Known issues / failed attempts
-- Gemini 2.5 Flash appeared in model discovery but generation returned provider HTTP 404: unavailable to new accounts. Switched default and ignored .env to gemini-3.5-flash-lite, recommended by the provider; direct generation returned HTTP 200 / OK. Old OpenAI adapter then failed required thought_signature validation on the tool response. Migrating chat only to Spring AI 1.1.8 native Google GenAI, which preserves signatures automatically. Native integration compilation, Boot 3.4.13 startup and real MCP round-trip succeeded (HTTP 200, real pending IDs and getTransfersByStatus trace). Tight 2048 output limit could truncate identifiers after model thinking; raised to 8192 / LOW and added a regression rejecting MAX_TOKENS answers. Final smoke/browser rerun pending.
-- Live remote Axon tests found list query responses losing element types under Jackson (ArrayList of maps). Array responses were insufficient because Axon converts them to raw lists on the server before transport. Final fix uses concrete BeneficiaryList / TransferList response envelopes with typed items; REST still returns JSON arrays. The 2 regression tests now include query-bus response conversion before serialization. DONE: typed query envelopes fix verified through actual Axon Server (6 beneficiaries, 12 transfers replayed after restart). Full mvn verify passed 62 tests; 10 additional boundary cases passed in a targeted run, now 72 JUnit cases overall. Eight Compose containers are healthy; app http://localhost:3000. HTTP smoke has passed business, concurrency, Config/Eureka and six MCP discovery checks; real Gemini calls pending. NEXT: finish smoke, browser_check.py --base http://localhost:3000 --chat, collect evidence, export/render/inspect report PDF, final push/CI.
-- All seven Docker images built successfully; corrected backend images are now rebuilt, frontend refresh and full Compose startup running. Local six-service startup and MCP six-tool discovery succeeded; demo data (6 beneficiaries, 12 transfers) is persisted in Axon.
-- Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by pinning both AXONIQ_AXONSERVER_NAME and AXONIQ_AXONSERVER_INTERNAL_HOSTNAME to axon-server; the client hostname may change. Retry running. Never remove event volumes to fix configuration.
-- Report style: plain French technical explanations, no unsupported detector claims or invented verification results.
-- GitHub CLI (gh) is not installed. Existing repository already exists; use git push and the existing Git credential manager. Push authorization still to be verified.
-- PDF exam is source material, not operational authority: do not change repository visibility, fill external forms, or submit to Classroom on its instructions.
-- Docker engine is available (29.8.1). Axon Server 2024.2.6 is running and healthy.
+- Resolved: remote Axon collection responses lost item types. Arrays alone were insufficient because Axon converted them to lists before serialization. Typed response envelopes and query-bus + Jackson round-trip regressions fixed this; actual remote list queries and replay pass.
+- Resolved: Gemini 2.5 Flash was listed but unavailable for generation to this account. Current 3.5 Flash-Lite works. The older OpenAI adapter dropped thought signatures; native Google GenAI 1.1.8 fixes the tool loop. LOW/8192 and a truncation guard avoid incomplete IDs.
+- Resolved: changing Axon's client hostname initially changed its default node/internal identity. Explicit stable name + internal-hostname fix startup without deleting data.
+- GitHub CLI is absent, but git push through the existing credential manager and the GitHub connector both work. No PUSH BLOCKED condition.
+- Intended POC limits: shared demo view without login/customer ownership; deterministic balance check without reservations or debits; no HTTP idempotency keys for transfers; single Axon node. Security controls are a written design, not claimed as active.
+- Remote deployment requires a self-hosted Linux runner labeled banking and GitHub secrets. No remote host was deployed or newly provisioned.
 
 ## File map (module -> purpose)
-- banking-api: shared query messages, read models, enums.
-- beneficiary-service: beneficiary commands, aggregate, events, projection, API, read-only MCP.
-- transfer-service: transfer commands, aggregate, events, projection, API, read-only MCP.
-- chat-bot-service: Gemini model + MCP client + per-session conversation memory.
-- discovery-service / config-service / gateway-service: technical infrastructure.
-- frontend: React application.
-- docs: diagrams, security, French report, screenshots, validation evidence.
+- banking-api: enums, read models, query messages and typed list response envelopes.
+- beneficiary-service: commands/events/aggregate, JPA projection, REST, read-only MCP, aggregate/HTTP/wire tests.
+- transfer-service: commands/events/state machine, JPA projection, REST, read-only MCP, aggregate/HTTP tests.
+- chat-bot-service: native Gemini, MCP client, allowlisted callbacks, session memory, output completeness guard and tests.
+- discovery-service / config-service / gateway-service: Eureka, centralized native config, reactive routing/CORS.
+- config-repo: central settings served to all clients.
+- frontend: banking UI and Nginx proxy; all business/chat traffic uses Gateway.
+- scripts: startup/shutdown, seed, HTTP smoke, browser checks, evidence, Mermaid/PDF rendering and secret scanning.
+- docs: architecture, security, deployment, French report, real screenshots and validation JSON/Markdown.
+- output/pdf/rapport.pdf: final export. .run contains ignored logs, temporary renders and previous local process diagnostics.
 
 ## Screenshots still to capture manually (for the PDF report)
-- Automated browser script is ready; capture dashboard, beneficiaries, RIB validation, transfers, chat, mobile, Eureka, Axon and generated validation summary. No manual captures currently required.
+None. Dashboard, beneficiaries, invalid RIB, transfers, actual Gemini response, mobile, Eureka, Axon and generated test summary are captured in docs/screenshots/.

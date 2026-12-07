@@ -10,7 +10,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
@@ -108,9 +108,6 @@ class ReportDoc(SimpleDocTemplate):
 
 source = (DOCS / 'rapport.md').read_text(encoding='utf-8')
 source = source[source.index('## Présentation'):]
-results = (DOCS / 'validation-results.md').read_text(encoding='utf-8')
-marker = "Les résultats définitifs de cette section sont générés à partir des fichiers JUnit et des vérifications réelles dans `docs/validation-results.md`. Ils distinguent les règles métier, les appels HTTP, le navigateur et l'exécution conteneurisée. Une capture manquante ou un service indisponible doit être signalé explicitement, jamais remplacé par une preuve inventée."
-source = source.replace(marker, results.replace('## Résultats de validation', '### Résultats de validation'))
 tokens = MarkdownIt('commonmark', {'linkify': False}).enable('table').parse(source)
 story = [Spacer(1, 1), PageBreak()]
 i, sections, in_list = 0, 0, 0
@@ -137,11 +134,11 @@ while i < len(tokens):
                 path = DOCS / picture.attrGet('src')
                 if not path.exists(): raise FileNotFoundError('Missing factual report screenshot: ' + str(path))
                 img = Image(str(path))
-                max_height = 330 if path.name != 'mobile.png' else 355
+                max_height = 355 if path.name == 'mobile.png' else 330 if path.parent.name == 'diagrams' else 300
                 scale = min(CONTENT_WIDTH / img.imageWidth, max_height / img.imageHeight)
                 img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
                 img.hAlign = 'CENTER'
-                story += [Spacer(1, 7), img, Spacer(1, 7), Paragraph(escape(picture.content), styles['Caption'])]
+                story.append(KeepTogether([Spacer(1, 7), img, Spacer(1, 7), Paragraph(escape(picture.content), styles['Caption'])]))
         else:
             story.append(Paragraph(('• ' if in_list else '') + inline(content.children), styles['BulletBody' if in_list else 'ReportBody']))
         i += 3; continue

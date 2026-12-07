@@ -1,30 +1,13 @@
-# Q2 - Diagramme de classe global
+# Q2 - Diagramme de classe global du domaine
 
 ```mermaid
 classDiagram
-    class BeneficiaryAggregate {
-      -String id
-      -String rib
-      +create(CreateBeneficiaryCommand)
-      -validateRib(String) boolean
-      +on(BeneficiaryCreatedEvent)
-    }
     class BeneficiaryView {
       +String id
       +String lastName
       +String firstName
       +String rib
       +PersonType personType
-    }
-    class TransferAggregate {
-      -String id
-      -TransferStatus status
-      +create(CreateTransferCommand)
-      +execute(ExecuteTransferCommand)
-      +reject(RejectTransferCommand)
-      +cancel(CancelTransferCommand)
-      -verifyBalance(String, BigDecimal)
-      -requirePending()
     }
     class TransferView {
       +String id
@@ -36,42 +19,27 @@ classDiagram
       +TransferType type
       +TransferStatus status
     }
-    class BeneficiaryProjection {
-      +on(BeneficiaryCreatedEvent)
-      +handle(GetAllBeneficiaries)
-      +handle(GetBeneficiaryById)
+    class PersonType {
+      <<enumeration>>
+      PHYSICAL
+      LEGAL
     }
-    class TransferProjection {
-      +on(TransferCreatedEvent)
-      +on(TransferStatusChangedEvent)
-      +handle(GetAllTransfers)
-      +handle(GetTransferById)
-      +handle(GetTransfersByStatus)
-      +handle(GetTransfersByBeneficiary)
+    class TransferType {
+      <<enumeration>>
+      NORMAL
+      INSTANT
     }
-    class BeneficiaryTools {
-      +listBeneficiaries()
-      +getBeneficiaryById(id)
+    class TransferStatus {
+      <<enumeration>>
+      PENDING
+      EXECUTED
+      REJECTED
+      CANCELED
     }
-    class TransferTools {
-      +listTransfers()
-      +getTransfersByStatus(status)
-      +getTransfersByBeneficiary(beneficiaryId)
-      +getTransferById(id)
-    }
-    class ChatService {
-      +reply(sessionId, message)
-      +clearSession(sessionId)
-    }
-    BeneficiaryAggregate ..> BeneficiaryProjection : événement
-    TransferAggregate ..> TransferProjection : événements
-    BeneficiaryProjection --> BeneficiaryView : projette
-    TransferProjection --> TransferView : projette
     TransferView "*" --> "1" BeneficiaryView : beneficiaryId
-    BeneficiaryTools --> BeneficiaryProjection : QueryGateway
-    TransferTools --> TransferProjection : QueryGateway
-    ChatService ..> BeneficiaryTools : MCP lecture
-    ChatService ..> TransferTools : MCP lecture
+    BeneficiaryView --> PersonType
+    TransferView --> TransferType
+    TransferView --> TransferStatus
 ```
 
-Les projections persistantes sont des entités JPA distinctes des agrégats. Le module `banking-api` partage uniquement les contrats de lecture et les énumérations, sans partager les bases H2 ni le comportement des agrégats.
+Les classes du diagramme sont les contrats Java partagés dans `banking-api`. Chaque service possède sa propre entité JPA de projection et son agrégat Axon. Les événements et les commandes restent dans les modules métier. Le diagramme technique complémentaire est dans `cqrs-class-diagram.md`.

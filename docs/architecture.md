@@ -6,25 +6,21 @@ Auteur : Mustapha Aarab, Master SDIA, ENSET, UH2C.
 flowchart TB
     U[Client Web / mobile] --> UI[React + TypeScript]
     UI -->|HTTP /api| G[Gateway réactive :8888]
-    G -->|lb://beneficiary-service| B[Bénéficiaires :8081]
-    G -->|lb://transfer-service| T[Virements :8082]
-    G -->|lb://chat-bot-service| C[Assistant :8083]
-    B <-->|Commandes, événements, requêtes| A[(Axon Server :8124\nBroker + Event Store)]
-    T <-->|Commandes, événements, requêtes| A
-    B --> BP[(H2 projection bénéficiaires)]
-    T --> TP[(H2 projection virements)]
-    C -->|MCP SSE, outils de lecture| B
-    C -->|MCP SSE, outils de lecture| T
-    C -->|HTTPS, appels d'outils| L[Google Gemini]
-    E[Eureka :8761] -.-> G
-    E -.-> B
-    E -.-> T
-    E -.-> C
-    F[Config Server natif :9999] -.-> G
-    F -.-> B
-    F -.-> T
-    F -.-> C
-    F -.-> E
+    G -->|lb| B[Bénéficiaires :8081]
+    G -->|lb| T[Virements :8082]
+    G -->|lb| C[Assistant :8083]
+    B <-->|CQRS| A[(Axon Server :8124)]
+    T <-->|CQRS| A
+    B --> BP[(H2 bénéficiaires)]
+    T --> TP[(H2 virements)]
+    C -->|MCP lecture| B
+    C -->|MCP lecture| T
+    C -->|HTTPS| L[Google Gemini]
+    E[Eureka :8761] -. découverte .-> G
+    F[Config Server :9999] -. configuration .-> G
+    F -. configuration .-> B
+    F -. configuration .-> T
+    F -. configuration .-> C
     R[config-repo/] --> F
 ```
 

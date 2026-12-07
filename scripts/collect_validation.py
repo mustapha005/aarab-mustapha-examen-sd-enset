@@ -1,6 +1,7 @@
 """Collect actual JUnit, Docker, HTTP and browser results for the report. Never invent a pass."""
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
@@ -26,6 +27,24 @@ for row in rows:
 lines += ['', f"Total : **{sum(r['tests'] for r in rows)} tests Maven réussis**, aucun test ignoré.", '', f"Les **{len(runtime['checks'])} vérifications HTTP/MCP/Gemini** et les **{len(browser['checks'])} parcours du navigateur** ont réussi. Aucune erreur JavaScript non capturée.", '', '| Conteneur | État | Santé |', '|---|---|---|']
 for state in states:
     lines.append(f"| {state['service']} | {state['state']} | {state['health']} |")
-lines += ['', 'La compilation frontend de production et les sept images Docker ont été construites localement. Les rapports détaillés sont conservés dans `verification.json`, `browser-verification.json` et `validation-summary.json`.', '', 'Le pipeline GitHub Actions est versionné. Le job de déploiement distant nécessite encore un runner auto-hébergé et les secrets GitHub ; ce déploiement distant n’est pas présenté comme vérifié.', '', '![Synthèse factuelle des vérifications](screenshots/verification.png)', '']
-(ROOT / 'docs/validation-results.md').write_text('\n'.join(lines), encoding='utf-8')
+lines += ['', 'La compilation frontend de production et les sept images Docker ont été construites localement. Les rapports détaillés sont conservés dans `verification.json`, `browser-verification.json` et `validation-summary.json`.', '']
+ci_path = ROOT / 'docs/ci-verification.json'
+if ci_path.exists():
+    ci = json.loads(ci_path.read_text(encoding='utf-8'))
+    assert ci['conclusion'] == 'success'
+    lines += [f"GitHub Actions a également réussi les jobs backend, frontend et containers pour le commit {ci['commit'][:7]}. [Exécution vérifiée du pipeline]({ci['url']}).", '']
+lines += ['Le job de déploiement distant nécessite un runner auto-hébergé et les secrets GitHub ; il est resté désactivé et ce déploiement distant n’est pas présenté comme vérifié.', '', '![Synthèse factuelle des vérifications](screenshots/verification.png)', '']
+validation_markdown = '\n'.join(lines)
+(ROOT / 'docs/validation-results.md').write_text(validation_markdown, encoding='utf-8')
+report_path = ROOT / 'docs/rapport.md'
+if report_path.exists():
+    report = report_path.read_text(encoding='utf-8')
+    block = '<!-- validation:start -->\n' + validation_markdown.replace('## Résultats de validation', '### Résultats de validation') + '\n<!-- validation:end -->'
+    if '<!-- validation:start -->' in report:
+        report = re.sub(r'<!-- validation:start -->.*?<!-- validation:end -->', lambda match: block, report, flags=re.S)
+    else:
+        start = report.index('Les résultats définitifs de cette section')
+        end = report.index('\n\nLe POC ne gère', start)
+        report = report[:start] + block + report[end:]
+    report_path.write_text(report, encoding='utf-8')
 print('Validation collected:', sum(r['tests'] for r in rows), 'JUnit tests,', len(runtime['checks']), 'runtime checks,', len(browser['checks']), 'browser checks, eight healthy containers.')
