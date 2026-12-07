@@ -319,9 +319,9 @@ The validation report records the following results from **December 7, 2026**:
 | Browser checks | **9 passed** |
 | Docker containers | **8 healthy** |
 
-The latest recorded GitHub Actions run also completed successfully for the backend, frontend, and container-build jobs. The remote deployment job was skipped because it requires a separately configured self-hosted runner and GitHub environment secrets.
+The full verification run immediately before this README-only update completed successfully for the backend, frontend, and container-build jobs. This documentation update triggered a fresh workflow; its live status is available on the [GitHub Actions page](https://github.com/mustapha005/aarab-mustapha-examen-sd-enset/actions). The remote deployment job is skipped unless a self-hosted runner and the required GitHub environment secrets are configured.
 
-- [Latest GitHub Actions run](https://github.com/mustapha005/aarab-mustapha-examen-sd-enset/actions/runs/47809895099)
+- [Previous successful full verification run](https://github.com/mustapha005/aarab-mustapha-examen-sd-enset/actions/runs/47809895099)
 - [Validation results](docs/validation-results.md)
 
 These are the results recorded in the repository's validation evidence; they are not a claim that a production banking deployment has been independently audited.
