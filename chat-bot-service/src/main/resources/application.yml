@@ -5,6 +5,31 @@ spring:
     name: chat-bot-service
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:9999}
+  ai:
+    openai:
+      api-key: ${GEMINI_API_KEY:not-configured}
+      base-url: https://generativelanguage.googleapis.com
+      chat:
+        completions-path: /v1beta/openai/chat/completions
+        options:
+          model: ${GEMINI_MODEL:gemini-2.5-flash}
+          temperature: 0.2
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        max-interval: 3s
+    mcp:
+      client:
+        name: banking-assistant
+        type: SYNC
+        request-timeout: 30s
+        sse:
+          connections:
+            beneficiaries:
+              url: ${BENEFICIARY_MCP_URL:http://localhost:8081}
+            transfers:
+              url: ${TRANSFER_MCP_URL:http://localhost:8082}
 eureka:
   instance:
     prefer-ip-address: true

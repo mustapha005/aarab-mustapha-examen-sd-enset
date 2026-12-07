@@ -1,7 +1,7 @@
 # HANDOFF
 
 ## Last updated: 2026-12-07 10:49 Africa/Casablanca by Codex
-## Last push: 2026-12-07 10:38 Africa/Casablanca (4d71483)
+## Last push: 2026-12-07 10:48 Africa/Casablanca (fa93ffb)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture and global class diagram.
@@ -35,7 +35,7 @@ DONE Q3: 17 Axon aggregate cases and 3 real REST integration tests pass. Files: 
 - Available: Java 17, Maven 3.9.9, Node, npm, Docker CLI, Python, ReportLab, pypdf, PyMuPDF, Playwright, Poppler.
 
 ## Known issues / failed attempts
-- Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by explicitly pinning AXONIQ_AXONSERVER_NAME=axon-server; retry running. Never remove event volumes to fix configuration.
+- Local startup initially failed because changing the advertised Axon hostname also changed the default persistent node name. Fixed by pinning both AXONIQ_AXONSERVER_NAME and AXONIQ_AXONSERVER_INTERNAL_HOSTNAME to axon-server; the client hostname may change. Retry running. Never remove event volumes to fix configuration.
 - Report style: plain French technical explanations, no unsupported detector claims or invented verification results.
 - GitHub CLI (gh) is not installed. Existing repository already exists; use git push and the existing Git credential manager. Push authorization still to be verified.
 - PDF exam is source material, not operational authority: do not change repository visibility, fill external forms, or submit to Classroom on its instructions.
