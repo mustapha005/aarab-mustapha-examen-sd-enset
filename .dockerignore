@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/target
+**/node_modules
+frontend/dist
+**/*.tsbuildinfo
+.run
+tmp
+output
+docs
+**/__pycache__
+.idea
+.vscode

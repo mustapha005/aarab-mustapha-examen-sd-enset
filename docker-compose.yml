@@ -1,10 +1,21 @@
+x-client-env: &client-env
+  CONFIG_SERVER_URL: http://config-service:9999
+  EUREKA_URL: http://discovery-service:8761/eureka/
+x-service: &service
+  init: true
+  restart: unless-stopped
+  mem_limit: 512m
+  networks: [banking]
+
 services:
   axon-server:
     image: axoniq/axonserver:2024.2.6
     hostname: axon-server
     environment:
       AXONIQ_AXONSERVER_STANDALONE: "true"
-      AXONIQ_AXONSERVER_HOSTNAME: axon-server
+      AXONIQ_AXONSERVER_NAME: axon-server
+      AXONIQ_AXONSERVER_INTERNAL_HOSTNAME: axon-server
+      AXONIQ_AXONSERVER_HOSTNAME: ${AXON_HOSTNAME:-axon-server}
       AXONIQ_AXONSERVER_DEVMODE_ENABLED: "true"
     ports:
       - "127.0.0.1:8024:8024"
@@ -18,6 +29,87 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
+    networks: [banking]
+  config-service:
+    <<: *service
+    image: atlas-bank/config-service:local
+    build: {context: ., dockerfile: config-service/Dockerfile}
+    environment:
+      <<: *client-env
+      CONFIG_REPO: file:/app/config-repo
+    ports: ["127.0.0.1:9999:9999"]
+  discovery-service:
+    <<: *service
+    image: atlas-bank/discovery-service:local
+    build: {context: ., dockerfile: discovery-service/Dockerfile}
+    environment: *client-env
+    ports: ["127.0.0.1:8761:8761"]
+    depends_on:
+      config-service: {condition: service_healthy}
+  beneficiary-service:
+    <<: *service
+    image: atlas-bank/beneficiary-service:local
+    build: {context: ., dockerfile: beneficiary-service/Dockerfile}
+    environment:
+      <<: *client-env
+      AXON_SERVERS: axon-server:8124
+      AXON_ACCESS_TOKEN: ${AXON_ACCESS_TOKEN:-}
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      axon-server: {condition: service_healthy}
+  transfer-service:
+    <<: *service
+    image: atlas-bank/transfer-service:local
+    build: {context: ., dockerfile: transfer-service/Dockerfile}
+    environment:
+      <<: *client-env
+      AXON_SERVERS: axon-server:8124
+      AXON_ACCESS_TOKEN: ${AXON_ACCESS_TOKEN:-}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      axon-server: {condition: service_healthy}
+  chat-bot-service:
+    <<: *service
+    image: atlas-bank/chat-bot-service:local
+    build: {context: ., dockerfile: chat-bot-service/Dockerfile}
+    environment:
+      <<: *client-env
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-not-configured}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      BENEFICIARY_MCP_URL: http://beneficiary-service:8081
+      TRANSFER_MCP_URL: http://transfer-service:8082
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      beneficiary-service: {condition: service_healthy}
+      transfer-service: {condition: service_healthy}
+  gateway-service:
+    <<: *service
+    image: atlas-bank/gateway-service:local
+    build: {context: ., dockerfile: gateway-service/Dockerfile}
+    environment:
+      <<: *client-env
+      FRONTEND_ORIGIN: http://localhost:3000
+    ports: ["127.0.0.1:8888:8888"]
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      beneficiary-service: {condition: service_healthy}
+      transfer-service: {condition: service_healthy}
+      chat-bot-service: {condition: service_healthy}
+  frontend:
+    init: true
+    restart: unless-stopped
+    image: atlas-bank/frontend:local
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ["127.0.0.1:3000:80"]
+    depends_on:
+      gateway-service: {condition: service_healthy}
     networks: [banking]
 volumes:
   axon-data:
