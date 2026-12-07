@@ -1,7 +1,7 @@
 # HANDOFF
 
-## Last updated: 2026-12-07 11:38 Africa/Casablanca by Codex
-## Last push: 2026-12-07 11:30 Africa/Casablanca (84cd5a7)
+## Last updated: 2026-12-07 11:45 Africa/Casablanca by Codex
+## Last push: 2026-12-07 11:43 Africa/Casablanca (693ae3c; confirmed before this handoff-only commit)
 
 ## Status checklist (exam questions 2-9)
 - [x] Q2: architecture, global domain class diagram, complementary CQRS diagram; Mermaid + PNG/SVG.
@@ -15,7 +15,7 @@
 - [x] French Markdown report and rendered/visually inspected PDF, actual screenshots and machine-readable evidence.
 
 ## NEXT STEP (exact, actionable)
-DONE: requested implementation, live checks, screenshots and PDF are complete. The final report/evidence commit is being pushed; its CI will be checked before delivery. App remains running at http://localhost:3000. No required feature work remains. On resumption, inspect git status and origin/main before changing anything. Never redo finished work.
+DONE: requested implementation, all live checks, screenshots, final PDF, GitHub push and delivery CI are complete. App remains running at http://localhost:3000. No required work remains. On resumption, inspect git status and origin/main before changing anything. Never redo finished work.
 
 ## Decisions & versions
 - Repository explicitly supplied by the user is origin: https://github.com/mustapha005/Examen_Syst-mes_Distribu-s_Agentiques ; branch main. It was empty at the start. The explicit URL takes precedence over the role brief's alternative name aarab-mustapha-examen-sd-enset. Visibility was not changed; no external form or Classroom submission was performed.
@@ -61,7 +61,7 @@ python scripts/check_secrets.py
 - 37 runtime checks passed, including concurrent duplicate creation (202/409), all terminal changes, Config/Eureka, six MCP tools, real Gemini tool trace, matching actual pending IDs, write refusal with unchanged records, and session clearing.
 - 9 browser checks passed at desktop and 390px mobile, including actual create/validate/execute/chat flows. No uncaught JavaScript errors.
 - Seven images built; all eight Compose containers healthy. The app remains running.
-- GitHub Actions run 47800713809 passed backend, frontend and containers for 84cd5a7. The remote deploy job was intentionally skipped. Evidence: docs/ci-verification.json.
+- GitHub Actions run 47800713809 passed backend, frontend and containers for final application code 84cd5a7. Delivery/report commit 693ae3c also passed all three jobs in run 47802567030. The remote deploy job was intentionally skipped. Code-run evidence: docs/ci-verification.json.
 - Report: docs/rapport.md and output/pdf/rapport.pdf. Final PDF has 19 pages; pages rendered and inspected; French identity/text checked; captions kept with figures and text bounded to pages.
 - Detailed evidence: docs/verification.json, docs/browser-verification.json, docs/validation-summary.json, docs/validation-results.md and docs/screenshots/.
 
